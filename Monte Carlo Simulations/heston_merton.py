@@ -82,7 +82,7 @@ beta_c:Optional[np.ndarray]=None
 asset_names: Optional[Sequence[str]]=None
 regime_names: Optional[Sequence[str]]=None
 
-def__post_init_(self); -> None:
+def__post_init_(self); ->None:
 for name in ("Mu", "kappa", "theta" "xi","rho","lam","mu_j","sigma_j"):
         setattr(self,name, np.atleast_2d(np.asarray(getattr(self,name)), dtype=float))
         self.corr=np.asarray(self.corr, dtype=float)
