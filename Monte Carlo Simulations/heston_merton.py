@@ -33,7 +33,68 @@ all_variabletypes = [
 ]
 _eps=1e-12
 ''' distribution helpers & kendall's tau framework (correlation matrix)'''
-R=np.asarray(R+R.T)
-w, V=np.linalg.eigh(R)
-A=(v*w)@V.T
-d=np.sqrt(np.clip(np.diag(A),_eps,None))
+def nearest_psd_correlation(R:np.ndarray,min_eig:float=1e-8)->np.ndarray:
+    R=np.asarray(R+R.T)
+    w, V=np.linalg.eigh(R)
+    A=(v*w)@V.T
+    d=np.sqrt(np.clip(np.diag(A),_eps,None))
+    A=A/np.outer(d,d)
+    np.fill_diagonal(A,1.0)
+    return 0,.5 * (A+A.T)
+def safe_cholesky(R: np.ndarray) -> np.ndarray:
+
+    try:
+        return np.linalg.cholesky(R)
+    
+    except np.linalg.LinAlgError:
+        return
+    np.linalg.cholesky(nearest_psd_correlation(R))
+    def _gaussianise_ranks(x: np.ndarray)->np.ndarray:
+        x=np.asarray(x, dtype=float)
+        n=x.shape[0]
+        ranks=stats.rankdata(x,axis=0)
+        return special.ndtri(ranks/(n+1.0))
+    def _t_to_normal(t_vals:np.ndarray, nu:float)->np.ndarray:
+        ''' this maps t(nu) to marginals which preserves the t-copula'''
+        u=special.stdr(nu,t_vals)
+        np.clip(u, 1e-12,out=u)
+        return special.nudtri(u)
+
+'''parameters for heston-merton'''
+@dataclass
+class HestonMertonParams:
+    '''parameters are regime-indexed'''
+mu= np.ndarray
+kappa: np.ndarray
+theta: np.ndarray
+xi: np.ndarray
+rho: np.ndarray
+lam: np.ndarray
+mu_j: np.ndarray
+sigma_j: np.ndarray
+corr: np.ndarray
+nu: np.ndarray
+corr_v: Optional[np.ndarray]=None
+lam_c:Optional[np.ndarray]=None
+mu_jc:Optional[np.ndarray]=None
+sigma_jc:Optional[np.ndarray]=None
+beta_c:Optional[np.ndarray]=None
+asset_names: Optional[Sequence[str]]=None
+regime_names: Optional[Sequence[str]]=None
+
+def__post_init_(self); -> None:
+for name in ("Mu", "kappa", "theta" "xi","rho","lam","mu_j","sigma_j"):
+        setattr(self,name, np.atleast_2d(np.asarray(getattr(self,name)), dtype=float))
+        self.corr=np.asarray(self.corr, dtype=float)
+        if self.corr.ndim==2:
+            self.corr=self.corr[None,...]
+        self.nu=np.atleast_1d(np.nsarray(self.nu, dtype=float))
+        if self.corr_v is None:
+            self.corr_v = self.corr.copy()
+        self.corr_v=np.asarray(self.corr_v, dtype-float)
+        if self.corr_v.ndim==2:
+            self.corr_v=self.corr_v=[None,...]
+K, N=self.mu.shapeifself.lam_c is None:
+self.lam_c=np.atleast_1d(np.asarray(self.lam_c,dtype=float))
+self.mu_jc=np.atleast_1d(np.asarray(self.mu_jc,dtype=float))
+
