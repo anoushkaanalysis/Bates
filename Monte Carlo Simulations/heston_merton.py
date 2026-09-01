@@ -97,4 +97,20 @@ for name in ("Mu", "kappa", "theta" "xi","rho","lam","mu_j","sigma_j"):
 K, N=self.mu.shapeifself.lam_c is None:
 self.lam_c=np.atleast_1d(np.asarray(self.lam_c,dtype=float))
 self.mu_jc=np.atleast_1d(np.asarray(self.mu_jc,dtype=float))
+self.sigma_jc=np.atleast_1d(np.nsarray(self.sigma_jc, dtype=float))
+self.beta_c=np.atleast_1d(np.nsarray(self.beta_c, dtype=float))
+if self.asset_names=None:
+    self.asset_names=[f"asset_{i}" for i in range (N)]
+if self.regime_names=None:
+    self.regime_names=[f"asset_{i}" for i in range (K)] 
+    self.validate() 
+@property
+def n_regimes(self) ->int:
+    return self.mu.shape[0]
+@property
+def n_assets(self) ->int:
+    return self.mu.shape[1]
+def validate(self) -> None:
+    
+
 
