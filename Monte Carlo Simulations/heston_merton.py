@@ -123,4 +123,5 @@ def validate(self) -> None:
                     raise ValueError(F"corr has share{self.corr.shape}, expected{(K,N)}")
     if self.nu.shape !=(K,):
         raise ValueError(f"corr_v has shape {self.corr_v.shape}, expected {(K,)}")       
-    if np.any(self.kappa)<=1e-8:
+    if np.any(self.kappa <= 1e-8):
+        raise ValueError("kappa must be positive(>1e-8)")
