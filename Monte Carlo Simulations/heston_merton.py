@@ -82,8 +82,8 @@ beta_c:Optional[np.ndarray]=None
 asset_names: Optional[Sequence[str]]=None
 regime_names: Optional[Sequence[str]]=None
 
-def__post_init_(self); -> None:
-for name in ("Mu", "kappa", "theta" "xi","rho","lam","mu_j","sigma_j"):
+def __post_init__(self) -> None:
+    for name in ("Mu", "kappa", "theta" "xi","rho","lam","mu_j","sigma_j"):
         setattr(self,name, np.atleast_2d(np.asarray(getattr(self,name)), dtype=float))
         self.corr=np.asarray(self.corr, dtype=float)
         if self.corr.ndim==2:
@@ -94,11 +94,12 @@ for name in ("Mu", "kappa", "theta" "xi","rho","lam","mu_j","sigma_j"):
         self.corr_v=np.asarray(self.corr_v, dtype-float)
         if self.corr_v.ndim==2:
             self.corr_v=self.corr_v=[None,...]
-K, N=self.mu.shapeifself.lam_c is None:
-self.lam_c=np.atleast_1d(np.asarray(self.lam_c,dtype=float))
-self.mu_jc=np.atleast_1d(np.asarray(self.mu_jc,dtype=float))
-self.sigma_jc=np.atleast_1d(np.nsarray(self.sigma_jc, dtype=float))
-self.beta_c=np.atleast_1d(np.nsarray(self.beta_c, dtype=float))
+K, N = self.mu.shape
+if self.lam_c is None:
+    self.lam_c=np.atleast_1d(np.asarray(self.lam_c,dtype=float))
+    self.mu_jc=np.atleast_1d(np.asarray(self.mu_jc,dtype=float))
+    self.sigma_jc=np.atleast_1d(np.nsarray(self.sigma_jc, dtype=float))
+    self.beta_c=np.atleast_1d(np.nsarray(self.beta_c, dtype=float))
 if self.asset_names is None:
     self.asset_names=[f"asset_{i}" for i in range (N)]
 if self.regime_names is None:
@@ -122,4 +123,4 @@ def validate(self) -> None:
                     raise ValueError(F"corr has share{self.corr.shape}, expected{(K,N)}")
     if self.nu.shape !=(K,):
         raise ValueError(f"corr_v has shape {self.corr_v.shape}, expected {(K,)}")       
-    if np.any(self.kappa)        
+    if np.any(self.kappa)<=1e-8:
