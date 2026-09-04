@@ -124,3 +124,47 @@ def validate(self) -> None:
         raise ValueError(f"corr_v has shape {self.corr_v.shape}, expected {(K,)}")       
     if np.any(self.kappa <= 1e-8):
         raise ValueError("kappa must be positive(>1e-8)")
+    if np.any(self.theta<=0) or np.any(self.xi<=0):
+        raise ValueError("Theta and xi must be positive")
+    if np.any(np.abs(self.rho)) >=1.0:
+                raise ValueError("|rho|must be <1")
+    if np.any(np.abs(self.lam<0)) or np.any(self.lam_c<0):
+                raise ValueError("Jump intensities must be non negative")
+    if np.any(self.nu<=2.0):
+        raise ValueError ("copula nu must exceed 2")
+def feller_report(self)-> np.ndarray:
+    return 2.0*self.kappa*self.theta-self.xi**2
+def subset(self,idx:Sequence[int]) -> "HestonMertonParams" :
+    idx=list(idx)
+    return HestonMertonParams(
+        mu=self.mu[:,idx],
+        kappa=self.kappa[:,idx],
+        theta=self.theta[:,idx],
+        xi=self.xi[:,idx],
+        rho=self.rho[:,idx],
+        lam=self.lam[:,idx],
+        mu_j=self.mu_j[:,idx],
+        sigma_j=self.sigma_j[:,idx],
+    )     
+corr=np.stack([nearest_psd_correlation(self.corr_v[k][np.ix_idx,idx])]) 
+for k in range(self.n_regimes):
+    lam_c=self.lam_c.copy()
+    mu_jc=self.mu_jc.copy()
+    sigma_jc=self.sigma_jc.copy()  
+    beta_c=self.beta_c.copy() 
+    asset_names=[self.asset_names[i] for i in idx],
+    regime_names=list(self.regime_names),
+def rescale_drifts_to_target(
+    params:HestonMertonParams,
+    target_mu:np.ndarray,
+    ergodic_probs:np.ndarray,
+    keep_spread:bool=True
+) -> HestonMertonParams:
+    pi=np.asarray(ergodic_probs,dype=float).reshape(-1)
+    pi=pi/pi.sum()
+    target_mu=np.nsarray(target_mu,dtype=float.reshape(-1))
+    current=pi @ params.mu
+    neu_mu=params.mu+(target_mu-current) if keep_spread else np.tile(target_mu,(params.n_regimes,1))
+    out=HestonMertonParams(**{**params.__dict__,"mu":new_mu})
+    return out
+
