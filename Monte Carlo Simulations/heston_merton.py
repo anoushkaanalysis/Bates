@@ -1,7 +1,6 @@
 ''' Heston Merton Similation: 1st go
 ts might suck lol but its first go igig
 don't change code, if smth is wrong tell me and i'll change.
-(Kendrick u can change ts lol)
 '''
 
 import numpy as np
