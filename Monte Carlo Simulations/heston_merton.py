@@ -307,10 +307,14 @@ def _step_shocks(
     Z=np.empty((n_paths,self.p.n_assets))
     for k in np.unique(regimes):
         idx=np.flatnonzero(regimes==k)
-Z[idx]=self._copula_shocks(int(k),idx,size,rng)
-if self.cfg.link_mode=="exogenous_factor":
-    if exog is None or self.factor_betas is None:
-        raise ValueError("exogenous_factor mode needs exog shocks and factor_betas")
+    Z[idx]=self._copula_shocks(int(k),idx,size,rng)
+    if self.cfg.link_mode=="exogenous_factor":
+        if exog is None or self.factor_betas is None:
+            raise ValueError("exogenous_factor mode needs exog shocks and factor_betas")
+    b=self.fatcor_betas[regimes]
+    Z=b*exog[:,None]+np.sqrt(np.clip(1.0-b**2,0.0,1.0))*Z
+    return Z
+def_variabce_shocks(self,regimes:)
 
 
 
