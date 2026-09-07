@@ -277,6 +277,41 @@ if factor_betas is not None:
         raise ValueError ("factor_betas must be (n_regimes, n_assets)")
         if np.any(np.abs(fb)>1.0):
             raise ValueError("factor_betas are correlations to the common shock; need |b| <= 1")
+            self.factor_betas=fb 
+            else:
+                self.factor_betas=None 
+self.chol=np.stack([_safe_cholesky(nearest_psd_correlation(params.corr[k]))])
+for k in range(params.n_regimes):
+    self.chol_v=np.stack([_safe_cholesky(nearest_psd_correlation(params.corr_v[k]))])
+for k in range(params.n_regimes):
+    self._chol_v=np.stack([_safe_cholesky([nearest_psd_correlation(params.corr_v[k])])
+    for k in range(params.n_regimes)])
+
+'''copula and shock generation'''
+def copula_shocks(self,k:int,rng:np.random.Generator)->np.ndarray:
+    if n==0:
+        return np.empty((0,self.p.n_assets))
+        L=self._chol[k]
+        g=rng.standard_normal((n_self.p.n_assets)@L.T
+        nu=float(self.p.nu[k])
+        if not np.isfinite(nu):
+            return g 
+        w=rng.chisquare(nu,size=(n,1))/nu
+        return _t_to_normal(g/np.sqrt(w),nu)
+def _step_shocks(
+    self,
+    regimes: np.ndarray
+    rng:np.random.Generator,
+    exog:Optional[np.ndarray]=None,)-> np.ndarray:
+    n_paths=regimes.shape[0]
+    Z=np.empty((n_paths,self.p.n_assets))
+    for k in np.unique(regimes):
+        idx=np.flatnonzero(regimes==k)
+Z[idx]=self._copula_shocks(int(k),idx,size,rng)
+if self.cfg.link_mode=="exogenous_factor":
+    if exog is None or self.factor_betas is None:
+        raise ValueError("exogenous_factor mode needs exog shocks and factor_betas")
+
 
 
 
