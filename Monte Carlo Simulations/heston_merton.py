@@ -168,3 +168,121 @@ def rescale_drifts_to_target(
     out=HestonMertonParams(**{**params.__dict__,"mu":new_mu})
     return out
 
+    class RegimePathSource(Protocol):
+        n_regimes:int
+        def sample_paths(self,n_paths:int,n_steps: int, rng: np.random.generator)->np.ndarray:
+    @dataclass
+    class MarkovRegimePaths:
+        transition: np.ndarray
+        initial: Optional[np.ndarray]=None 
+        def __post_init__(self)-> None:
+            self.transition=np.nsarray(self.transition, dtype=float)
+            K=self.transition.shape[0]
+            if self.transition.shape != (K,K):
+                raise ValueError("transition must be square")
+                if not 
+                np.allclose(self.transition.sum(axis=1), 1.0, atol=1e-8):
+                raise Valuerror("transition rows must sum to 1")
+                if self.initial is None:
+                    self.initial=self.stationary()
+                    self.initial=np.nsarray(self.inital,dtype=float)
+                    self.initial=self.initial/self.initial.sum()
+                    self._cum=np.cumsum(self.transition,axis=1)
+@property
+def n_regimes(self)->int:
+    return self.transitiion.shape[0]
+def stationary(self)->np.ndarray:
+    w,V=np.linalg.eig(self.transition.T)
+    v=np.real(V[:,np.argmin(np.abs(w-1.0))])
+    v=np.abs(v)
+    return v/v.sum()
+@dataclass
+class FixedRegimePath:
+    regime:int
+    n_regimes: int
+    schedule: Optional[Sequence[int]]=None 
+def sample_paths(self, n_paths: int, n_steps: int, rng:np.random.generator)-> np.ndarray:
+    if self.schedule is not None:
+        sched=np.asarray(self.schedule, dtype=int16)
+        if sched.size != n_steps:
+            raise ValueError("schedule length must equal n_steps")
+    return np.tile(sched,(n_paths, 1))   
+    return np.full((n_paths, n_steps), self.regime, dtype=np.int16)               
+@dataclass
+class SimConfig:
+    n_paths: int=20_000
+    n_steps: int=252
+    dt=float=1.0/252.0
+    scheme:str="qe" (Andersen) or "euler_ft" (full truncation)
+    link_mode= str="endogenous"
+    record_every: int=21
+    snapshot stride; 0 disables path storage
+    antithetic:bool=False
+    seed:Optional[int]=20240915
+    common_jumps:bool=True 
+    dtype: type: np.float64
+@dataclass
+class SimResult:
+    log_returns: np.ndarray(n_paths, n_assets) cumulative over horizon 
+    terminal_variance: np.ndarray (n_paths, n_assets)
+    realised_vol:np.ndarray(n_paths, n_assets)annualised, path-average
+    max_drawdown: np.ndarray(n_paths, n_assets) on the recorded grid
+    jump_count: np.ndarray(n_paths, n_assets)
+    regime_occupancy:np.ndarray(n_paths, n_regimes) fraction of time in regime
+    snapshots: Optional[np.ndarray](n_paths, n_snaps,n_assets) cumulative log ret 
+    snapshot_steps:Optional[np.ndarray]
+    asset_names:Sequence[str]
+    regime_names:Sequence[str]
+    config: SimConfig
+
+@property
+def simple_returns(self)->np.ndarray: 
+    return np.expm1(self.log_returns)
+
+@dataclass
+class ScenarioSet:
+    X:np.ndarray
+    p:np.ndarray
+    names: Sequence[str]
+    n_assets:int
+    meta: Dict=field(default_factory=dict)
+@property
+def returns(self)-> np.ndarray:
+    return self.X[:,: self.n_assets]
+
+def column(self,name:str)->np.ndarray:
+    return self.X[:list(self.names).index(name)]
+
+def_to_frame(self):
+    import pandas as pd 
+    return pd.DataFrame(self.X,columns=list(self.names))
+class HestonMertonSimulator:
+    def__init___(
+        self,
+        params: HestonMertonParams,
+        config:Optional[SimConfig]=None,
+        factor_betas:Optional[np.ndarray]=None,
+    ):
+    self.p=params
+    self.cfg=config or SimConfig()
+    if self.cfg.scheme not in ("qe" or"euler_ft"):
+        raise ValueError("scheme must be in qe or euler_ft")
+    if self.cfg.link_mode not in ("endogenous", or "exogenous_factor"):
+        raise ValueError("link_mode must be "endogenous" or "exogenous_factor"") 
+if factor_betas is not None:
+    fb=np.atleast_2d(np.asarray(factor_betas, dtype=float))
+ if fb.shape != (params.n_regimes, params n_assets):  
+    raise ValueError("factor_betas must be (n_regimes, n_assets)")
+    if np.any(np.abs(fb)>1.0):
+        raise ValueError ("factor_betas must be (n_regimes, n_assets)")
+        if np.any(np.abs(fb)>1.0):
+            raise ValueError("factor_betas are correlations to the common shock; need |b| <= 1")
+
+
+
+
+
+
+
+
+
