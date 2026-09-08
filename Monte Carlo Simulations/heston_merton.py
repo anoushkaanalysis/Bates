@@ -348,10 +348,10 @@ class HestonMertonSimulator:
             idx = np.flatnonzero(regimes == k)
             Z[idx] = self._copula_shocks(int(k), idx.size, rng)
         if self.cfg.link_mode=="exogenous_factor":
-            if exog=none or self.factor_betas is None:
-                raise ValueError: "exogenous factor_mode needs factor_betas"
-                b=self.factor_betas[regimes]
-                Z = b * exog[:, None] + np.sqrt(np.clip(1.0 - b**2, 0.0, 1.0)) * Z
+            if exog is None or self.factor_betas is None:
+                raise ValueError("exogenous factor_mode needs factor_betas")
+            b=self.factor_betas[regimes]
+            Z = b * exog[:, None] + np.sqrt(np.clip(1.0 - b**2, 0.0, 1.0)) * Z
         return Z
 
     def _variance_shocks(self, regimes: np.ndarray, rng: np.random.Generator) -> np.ndarray:
