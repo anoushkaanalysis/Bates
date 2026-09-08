@@ -347,5 +347,49 @@ class HestonMertonSimulator:
         for k in np.unique(regimes):
             idx = np.flatnonzero(regimes == k)
             Z[idx] = self._copula_shocks(int(k), idx.size, rng)
+        if self.cfg.link_mode=="exogenous_factor":
+            if exog=none or self.factor_betas is None:
+                raise ValueError: "exogenous factor_mode needs factor_betas"
+                b=self.factor_betas[regimes]
+                Z = b * exog[:, None] + np.sqrt(np.clip(1.0 - b**2, 0.0, 1.0)) * Z
+        return Z
 
-        if self.cfg.link_mode == "exogenous_factor":
+    def _variance_shocks(self, regimes: np.ndarray, rng: np.random.Generator) -> np.ndarray:
+        n_paths = regimes.shape[0]
+        Xv = np.empty((n_paths, self.p.n_assets))
+        for k in np.unique(regimes):
+            idx = np.flatnonzero(regimes == k)
+            Xv[idx] = rng.standard_normal((idx.size, self.p.n_assets)) @ self._chol_v[int(k)].T
+        return Xv
+
+    def simulate(
+        self,
+        regime_source: RegimePathSource,
+        v0: Optional[np.ndarray] = None,
+        exog_factor: Optional[np.ndarray] = None,
+        regime_paths: Optional[np.ndarray] = None,
+
+    ) -> SimResult:
+        cfg, P = self.cfg, self.p
+        rng = np.random.default_rng(cfg.seed)
+        n_paths, n_steps, dt = cfg.n_paths, cfg.n_steps, cfg.dt
+        N, K = P.n_assets, P.n_regimes
+
+        if regime_paths is None:
+            regime_paths = regime_source.sample_paths(n_paths, n_steps, rng)
+        regime_paths = np.asarray(regime_paths)
+        if regime_paths.shape != (n_paths, n_steps):
+            raise ValueError(f"regime_paths must be {(n_paths, n_steps)}, got {regime_paths.shape}")
+
+        if exog_factor is not None:
+            exog_factor = _gaussianize_ranks(np.asarray(exog_factor, dtype=float))
+
+        if v0 is None:
+            v = P.theta[regime_paths[:, 0]].copy()
+        else:
+            v0 = np.asarray(v0, dtype=float)
+            v = np.tile(v0, (n_paths, 1)) if v0.ndim == 1 else v0.copy()
+        v = np.clip(v, 1e-10, None)
+
+        logS = np.zeros((n_paths, N), dtype=cfg.dtype)
+
