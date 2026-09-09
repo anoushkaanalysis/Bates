@@ -1,1 +1,2 @@
-# wharton_investment_comp
+# Wharton Investment Competition
+#Kristin666 Team Strategy
